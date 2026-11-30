@@ -4,12 +4,13 @@ import java.awt.image.BufferedImage;
 
 public class Prewitt extends PrewittAbstract{
 
-    public BufferedImage transformation(BufferedImage image, int[][] mask) {
+    @Override
+    public BufferedImage transformation(BufferedImage image, PrewittMask mask) {
         checkNotNull(image, mask);
-        checkMask(image, mask);
 
-        int maskHeight = mask.length;
-        int maskWidth = mask[0].length;
+        int maskHeight = mask.getHeight();
+        int maskWidth = mask.getWidth();
+        boolean isSquare = mask.isSquare();
 
         int radiusY = maskHeight / 2;
         int radiusX = maskWidth / 2;
@@ -33,14 +34,15 @@ public class Prewitt extends PrewittAbstract{
 
                         int gray = getWhiteBlackColor(image, sampleX, sampleY);
 
-                        sumX += (long) gray * mask[maskY][maskX];
-                        if (maskHeight == maskWidth) {
-                            sumY += (long) gray * mask[maskX][maskY];
+                        sumX += (long) gray * mask.get(maskY, maskX);
+
+                        if (isSquare) {
+                            sumY += (long) gray * mask.get(maskX, maskY);
                         }
                     }
                 }
 
-                double mag = (maskHeight == maskWidth)
+                double mag = isSquare
                         ? Math.sqrt((double) sumX * sumX + (double) sumY * sumY)
                         : Math.abs((double) sumX);
 
@@ -53,12 +55,8 @@ public class Prewitt extends PrewittAbstract{
         return outputImage;
     }
 
-
-
-
-
     @Override
-    public BufferedImage transformation(BufferedImage image, int[][] mask, int numberOfThreads) {
+    public BufferedImage transformation(BufferedImage image, PrewittMask mask, int numberOfThreads) {
         throw new RuntimeException("Not implemented");
     }
 }

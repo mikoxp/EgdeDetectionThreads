@@ -4,9 +4,9 @@ import java.awt.image.BufferedImage;
 
 public abstract class PrewittAbstract {
 
-    public abstract BufferedImage transformation(BufferedImage image, int[][] mask);
+    public abstract BufferedImage transformation(BufferedImage image, PrewittMask mask);
 
-    public abstract BufferedImage transformation(BufferedImage image, int[][] mask, int numberOfThreads);
+    public abstract BufferedImage transformation(BufferedImage image, PrewittMask mask, int numberOfThreads);
 
     protected int getWhiteBlackColor(BufferedImage image, int sampleX, int sampleY) {
         int pixel = image.getRGB(sampleX, sampleY);
@@ -24,23 +24,10 @@ public abstract class PrewittAbstract {
     }
 
 
-    protected void checkNotNull(BufferedImage image, int[][] mask) {
-        if (image == null || mask == null || mask.length == 0 || mask[0].length == 0) {
+    protected void checkNotNull(BufferedImage image, PrewittMask mask) {
+        if (image == null || mask == null) {
             throw new IllegalArgumentException("Obraz oraz maska nie mogą być puste.");
         }
-    }
-
-
-    protected void checkMask(BufferedImage image, int[][] mask) {
-
-        int maskWidth = mask[0].length;
-
-        for (int[] row : mask) {
-            if (row.length != maskWidth) {
-                throw new IllegalArgumentException("Wszystkie wiersze maski muszą mieć taką samą szerokość.");
-            }
-        }
-
     }
 
     //Funcion to clamp the value between min and max(corner cases)

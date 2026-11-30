@@ -11,18 +11,18 @@ import java.util.concurrent.Future;
 public class PrewittVirtualThread extends PrewittAbstract {
 
     @Override
-    public BufferedImage transformation(BufferedImage image, int[][] mask) {
+    public BufferedImage transformation(BufferedImage image, PrewittMask mask) {
         return transformation(image,mask,1);
     }
 
     @Override
-    public BufferedImage transformation(BufferedImage image, int[][] mask, int numberOfThreads) {
+    public BufferedImage transformation(BufferedImage image, PrewittMask mask, int numberOfThreads) {
         checkNotNull(image, mask);
-        checkMask(image,mask);
         checkThreads(numberOfThreads);
 
-        int maskHeight = mask.length;
-        int maskWidth = mask[0].length;
+        int maskHeight = mask.getHeight();
+        int maskWidth = mask.getWidth();
+        boolean isSquare = mask.isSquare();
 
 
         int width = image.getWidth();
@@ -35,7 +35,6 @@ public class PrewittVirtualThread extends PrewittAbstract {
 
         int radiusY = maskHeight / 2;
         int radiusX = maskWidth / 2;
-        boolean isSquare = (maskHeight == maskWidth);
 
         int actualTasks = Math.min(numberOfThreads, height);
         int rowsPerTask = height / actualTasks;
@@ -67,10 +66,10 @@ public class PrewittVirtualThread extends PrewittAbstract {
 
                                     int gray = getWhiteBlackColor(image, sampleX, sampleY);
 
-                                    sumX += (long) gray * mask[maskY][maskX];
+                                    sumX += (long) gray * mask.get(maskY, maskX);
 
                                     if (isSquare) {
-                                        sumY += (long) gray * mask[maskX][maskY];
+                                        sumY += (long) gray * mask.get(maskX, maskY);
                                     }
                                 }
                             }

@@ -17,7 +17,7 @@ private static Map<Integer, Long> test(int numberOfThreads,PrewittAbstract prewi
         throw new IllegalArgumentException("Number of threads must be greater than 0.");
     }
     Map<Integer, Long> times = new HashMap<>();
-    for (int i = 0; i < 10; i++) {
+    for (int i = 0; i < numberOfThreads; i++) {
         waitAndClearThreads();
         System.out.println("Thread run: " + (i + 1));
         startTime = System.currentTimeMillis();

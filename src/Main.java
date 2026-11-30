@@ -48,9 +48,9 @@ void main() throws IOException {
     input = "photo.jpg";
     String output = "output.jpg";
     int numberOfThreads = 2;
-//    numberOfThreads=Runtime.getRuntime().availableProcessors();
-    numberOfThreads=15;
-    int maskSize = 9;
+    numberOfThreads=Runtime.getRuntime().availableProcessors();
+//    numberOfThreads=15;
+    int maskSize = 3;
 
     PrewittMask p1 = PrewittMask.createHorizontalMask(maskSize);
     BufferedImage bufferedImage = ImageHelper.loadImage(input);
@@ -76,22 +76,22 @@ void main() throws IOException {
     Map<Integer, Long> timesVirtual = test(numberOfThreads,prewittVirtualThread, bufferedImage, p1);
     writeTimes(timesVirtual, "Virtual thread time ");
 
-    createChart(noThreadsTimes,times, timesVirtual);
+    createChart(noThreadsTimes,times, timesVirtual, maskSize);
 
 }
 
-private static void createChart(Map<Integer, Long> noThreadsTimes, Map<Integer, Long> times, Map<Integer, Long> timesVirtual) throws IOException {
+private static void createChart(Map<Integer, Long> noThreadsTimes, Map<Integer, Long> times, Map<Integer, Long> timesVirtual, int maskSize) throws IOException {
     Chart chart = new Chart("Prewitt transformation execution time");
     chart.addSeries("Without threads", noThreadsTimes);
     chart.addSeries("Platform threads", times);
     chart.addSeries("Virtual threads", timesVirtual);
 
-    // file name based on the maximum thread count in the data, e.g. chart_t10.jpg
+    // file name based on the maximum thread count in the data and the mask size, e.g. chart_t15_m3.jpg
     List<Map<Integer, Long>> allSeries = new ArrayList<>();
     allSeries.add(noThreadsTimes);
     allSeries.add(times);
     allSeries.add(timesVirtual);
-    String baseName = "chart_t" + maxThreads(allSeries);
+    String baseName = "chart_t" + maxThreads(allSeries) + "_m" + maskSize;
 
     try {
         chart.saveToFile(baseName + ".jpg");

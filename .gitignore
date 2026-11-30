@@ -32,3 +32,4 @@ bin/
 output.jpg
 .idea
 EgdeDetection.iml
+chart_*

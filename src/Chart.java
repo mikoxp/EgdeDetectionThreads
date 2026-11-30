@@ -1,3 +1,4 @@
+import javax.imageio.ImageIO;
 import javax.swing.JFrame;
 import javax.swing.JPanel;
 import javax.swing.SwingUtilities;
@@ -8,6 +9,9 @@ import java.awt.FontMetrics;
 import java.awt.Graphics;
 import java.awt.Graphics2D;
 import java.awt.RenderingHints;
+import java.awt.image.BufferedImage;
+import java.io.File;
+import java.io.IOException;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
@@ -76,6 +80,39 @@ public class Chart extends JPanel {
         });
     }
 
+    /**
+     * Zapisuje wykres do pliku JPG.
+     * Jeśli panel nie jest jeszcze wyświetlony, rysuje go w rozmiarze preferowanym.
+     *
+     * @param path ścieżka pliku wyjściowego, np. "chart_t10.jpg"
+     * @throws IOException gdy nie udało się zapisać pliku
+     */
+    public void saveToFile(String path) throws IOException {
+        int width = getWidth() > 0 ? getWidth() : PREFERRED_WIDTH;
+        int height = getHeight() > 0 ? getHeight() : PREFERRED_HEIGHT;
+
+        BufferedImage image = new BufferedImage(width, height, BufferedImage.TYPE_INT_RGB);
+        Graphics2D g2 = image.createGraphics();
+        try {
+            g2.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
+            g2.setRenderingHint(RenderingHints.KEY_TEXT_ANTIALIASING, RenderingHints.VALUE_TEXT_ANTIALIAS_ON);
+            g2.setColor(getBackground() != null ? getBackground() : Color.WHITE);
+            g2.fillRect(0, 0, width, height);
+            drawChart(g2, width, height);
+        } finally {
+            g2.dispose();
+        }
+
+        File file = new File(path);
+        File parent = file.getParentFile();
+        if (parent != null && !parent.exists() && !parent.mkdirs()) {
+            throw new IOException("Nie udało się utworzyć katalogu: " + parent);
+        }
+        if (!ImageIO.write(image, "jpg", file)) {
+            throw new IOException("Brak zapisu JPEG dla ścieżki: " + path);
+        }
+    }
+
     @Override
     protected void paintComponent(Graphics g) {
         super.paintComponent(g);
@@ -91,12 +128,13 @@ public class Chart extends JPanel {
     }
 
     private void drawChart(Graphics2D g2) {
-        int width = getWidth();
-        int height = getHeight();
+        drawChart(g2, getWidth(), getHeight());
+    }
+
+    private void drawChart(Graphics2D g2, int width, int height) {
 
         Font titleFont = new Font(Font.SANS_SERIF, Font.BOLD, 17);
         Font labelFont = new Font(Font.SANS_SERIF, Font.PLAIN, 12);
-        Font valueFont = new Font(Font.SANS_SERIF, Font.PLAIN, 10);
 
         if (seriesData.isEmpty() || seriesNames.size() != seriesData.size()) {
             drawCentered(g2, "Brak danych do wyświetlenia", width / 2, height / 2, labelFont, AXIS_TEXT_COLOR);
@@ -193,17 +231,6 @@ public class Chart extends JPanel {
 
                 g2.setColor(SERIES_COLORS[s % SERIES_COLORS.length]);
                 g2.fillRect(x, y, (int) Math.round(barWidth), barHeight);
-
-                // wartość nad słupkiem (pomijamy, gdy etykieta nie mieści się w słupku)
-                String valueText = formatSeconds(seconds);
-                g2.setFont(valueFont);
-                FontMetrics valueFm = g2.getFontMetrics();
-                int textWidth = valueFm.stringWidth(valueText);
-                int textX = x + ((int) Math.round(barWidth) - textWidth) / 2;
-                if (textX >= plotX && textX + textWidth <= plotX + plotWidth && barWidth >= textWidth) {
-                    g2.setColor(AXIS_TEXT_COLOR);
-                    g2.drawString(valueText, textX, y - 4);
-                }
             }
 
             // etykieta kategorii pod słupkami
@@ -313,8 +340,8 @@ public class Chart extends JPanel {
         return String.format(locale, "%.2f", seconds);
     }
 
-    /** Dokładna wartość czasu w sekundach, wyświetlana nad słupkami. */
-    private static String formatSeconds(double seconds) {
+    /** Dokładna wartość czasu w sekundach (współdzielona z tabelą w pliku .doc). */
+    static String formatSeconds(double seconds) {
         Locale locale = Locale.forLanguageTag("pl-PL");
         if (seconds == 0) {
             return "0";

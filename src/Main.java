@@ -75,11 +75,50 @@ void main() throws IOException {
 
 }
 
-private static void createChart( Map<Integer, Long> noThreadsTimes,Map<Integer, Long> times, Map<Integer, Long> timesVirtual) {
+private static void createChart(Map<Integer, Long> noThreadsTimes, Map<Integer, Long> times, Map<Integer, Long> timesVirtual) throws IOException {
     Chart chart = new Chart("Czas wykonania transformacji Prewitta");
-    chart.addSeries("Bez wątków",noThreadsTimes);
+    chart.addSeries("Bez wątków", noThreadsTimes);
     chart.addSeries("Wątki platformowe", times);
     chart.addSeries("Wątki wirtualne", timesVirtual);
+
+    // nazwa pliku od maksymalnej liczby wątków w danych, np. chart_t10.jpg
+    List<Map<Integer, Long>> allSeries = new ArrayList<>();
+    allSeries.add(noThreadsTimes);
+    allSeries.add(times);
+    allSeries.add(timesVirtual);
+    String baseName = "chart_t" + maxThreads(allSeries);
+
+    try {
+        chart.saveToFile(baseName + ".jpg");
+        System.out.println("Zapisano wykres: " + baseName + ".jpg");
+    } catch (IOException e) {
+        System.err.println("Nie udało się zapisać wykresu: " + e.getMessage());
+    }
+
+    ValuesDoc doc = new ValuesDoc("Czas wykonania transformacji Prewitta");
+    doc.addSeries("Bez wątków", noThreadsTimes);
+    doc.addSeries("Wątki platformowe", times);
+    doc.addSeries("Wątki wirtualne", timesVirtual);
+    try {
+        doc.saveToFile(baseName + ".doc");
+        System.out.println("Zapisano tabelę wartości: " + baseName + ".doc");
+    } catch (IOException e) {
+        System.err.println("Nie udało się zapisać tabeli: " + e.getMessage());
+    }
+
     chart.showChart();
+}
+
+/** Maksymalny klucz (liczba wątków) spośród podanych serii. */
+private static int maxThreads(List<Map<Integer, Long>> series) {
+    int max = 0;
+    for (Map<Integer, Long> map : series) {
+        for (Integer key : map.keySet()) {
+            if (key != null && key > max) {
+                max = key;
+            }
+        }
+    }
+    return max;
 }
 

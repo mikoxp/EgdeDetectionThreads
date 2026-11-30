@@ -47,7 +47,7 @@ public class PrewittVirtualThread extends PrewittAbstract {
             for (int i = 0; i < actualTasks; i++) {
                 int extraRow = (i < remainderRows) ? 1 : 0;
                 int startY = currentStartY;
-                int endY = startY + rowsPerTask + extraRow; // zakres [startY, endY)
+                int endY = startY + rowsPerTask + extraRow; // range [startY, endY)
                 currentStartY = endY;
 
                 Future<?> future = executor.submit(() -> {
@@ -93,9 +93,9 @@ public class PrewittVirtualThread extends PrewittAbstract {
                     future.get();
                 } catch (InterruptedException e) {
                     Thread.currentThread().interrupt();
-                    throw new RuntimeException("Przerwano oczekiwanie na zakończenie lekkich wątków.", e);
+                    throw new RuntimeException("Interrupted while waiting for virtual threads to finish.", e);
                 } catch (ExecutionException e) {
-                    throw new RuntimeException("Błąd podczas przetwarzania obrazu w lekkim wątku.", e.getCause());
+                    throw new RuntimeException("Error while processing the image in a virtual thread.", e.getCause());
                 }
             }
         }

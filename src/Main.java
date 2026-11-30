@@ -1,3 +1,6 @@
+import presentation.Chart;
+import presentation.ImageHelper;
+import presentation.ValuesDoc;
 import prewitt.Prewitt;
 import prewitt.PrewittAbstract;
 import prewitt.PrewittMask;
@@ -11,12 +14,12 @@ private static Map<Integer, Long> test(int numberOfThreads,PrewittAbstract prewi
     long startTime;
     long endTime;
     if(numberOfThreads<=0){
-        throw new IllegalArgumentException("Liczba wątków musi być większa od 0.");
+        throw new IllegalArgumentException("Number of threads must be greater than 0.");
     }
     Map<Integer, Long> times = new HashMap<>();
     for (int i = 0; i < 10; i++) {
         waitAndClearThreads();
-        System.out.println("Wykonanie watków: " + (i + 1));
+        System.out.println("Thread run: " + (i + 1));
         startTime = System.currentTimeMillis();
         prewittMultiThread.transformation(bufferedImage, p1_large, i + 1);
         endTime = System.currentTimeMillis();
@@ -42,9 +45,11 @@ private static void writeTimes(Map<Integer, Long> times, String text) {
 
 void main() throws IOException {
     String input = "image.jpg";
-//    String input = "foto.jpg";
+    input = "photo.jpg";
     String output = "output.jpg";
     int numberOfThreads = 2;
+//    numberOfThreads=Runtime.getRuntime().availableProcessors();
+    numberOfThreads=15;
     int maskSize = 9;
 
     PrewittMask p1 = PrewittMask.createHorizontalMask(maskSize);
@@ -63,25 +68,25 @@ void main() throws IOException {
     Map<Integer, Long> noThreadsTimes = new HashMap<>();
     long l = endTime - startTime;
     noThreadsTimes.put(1,l );
-    System.out.println("Czas wykonania bez wielowatkowosci: " + l/ 1000.0 + " s");
+    System.out.println("Time without multithreading: " + l/ 1000.0 + " s");
 
     Map<Integer, Long> times = test(numberOfThreads,prewittMultiThread, bufferedImage, p1);
-    writeTimes(times, "Czas wykonania watków ");
+    writeTimes(times, "Platform thread time ");
 
     Map<Integer, Long> timesVirtual = test(numberOfThreads,prewittVirtualThread, bufferedImage, p1);
-    writeTimes(timesVirtual, "Czas wykonania virtualnych watków ");
+    writeTimes(timesVirtual, "Virtual thread time ");
 
     createChart(noThreadsTimes,times, timesVirtual);
 
 }
 
 private static void createChart(Map<Integer, Long> noThreadsTimes, Map<Integer, Long> times, Map<Integer, Long> timesVirtual) throws IOException {
-    Chart chart = new Chart("Czas wykonania transformacji Prewitta");
-    chart.addSeries("Bez wątków", noThreadsTimes);
-    chart.addSeries("Wątki platformowe", times);
-    chart.addSeries("Wątki wirtualne", timesVirtual);
+    Chart chart = new Chart("Prewitt transformation execution time");
+    chart.addSeries("Without threads", noThreadsTimes);
+    chart.addSeries("Platform threads", times);
+    chart.addSeries("Virtual threads", timesVirtual);
 
-    // nazwa pliku od maksymalnej liczby wątków w danych, np. chart_t10.jpg
+    // file name based on the maximum thread count in the data, e.g. chart_t10.jpg
     List<Map<Integer, Long>> allSeries = new ArrayList<>();
     allSeries.add(noThreadsTimes);
     allSeries.add(times);
@@ -90,26 +95,26 @@ private static void createChart(Map<Integer, Long> noThreadsTimes, Map<Integer, 
 
     try {
         chart.saveToFile(baseName + ".jpg");
-        System.out.println("Zapisano wykres: " + baseName + ".jpg");
+        System.out.println("presentation.Chart saved: " + baseName + ".jpg");
     } catch (IOException e) {
-        System.err.println("Nie udało się zapisać wykresu: " + e.getMessage());
+        System.err.println("Failed to save chart: " + e.getMessage());
     }
 
-    ValuesDoc doc = new ValuesDoc("Czas wykonania transformacji Prewitta");
-    doc.addSeries("Bez wątków", noThreadsTimes);
-    doc.addSeries("Wątki platformowe", times);
-    doc.addSeries("Wątki wirtualne", timesVirtual);
+    ValuesDoc doc = new ValuesDoc("Prewitt transformation execution time");
+    doc.addSeries("Without threads", noThreadsTimes);
+    doc.addSeries("Platform threads", times);
+    doc.addSeries("Virtual threads", timesVirtual);
     try {
         doc.saveToFile(baseName + ".doc");
-        System.out.println("Zapisano tabelę wartości: " + baseName + ".doc");
+        System.out.println("Values table saved: " + baseName + ".doc");
     } catch (IOException e) {
-        System.err.println("Nie udało się zapisać tabeli: " + e.getMessage());
+        System.err.println("Failed to save table: " + e.getMessage());
     }
 
     chart.showChart();
 }
 
-/** Maksymalny klucz (liczba wątków) spośród podanych serii. */
+/** Maximum key (thread count) across the given series. */
 private static int maxThreads(List<Map<Integer, Long>> series) {
     int max = 0;
     for (Map<Integer, Long> map : series) {

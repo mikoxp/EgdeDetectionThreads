@@ -1,3 +1,5 @@
+package presentation;
+
 import javax.imageio.ImageIO;
 import javax.swing.JFrame;
 import javax.swing.JPanel;
@@ -19,14 +21,14 @@ import java.util.Map;
 import java.util.TreeSet;
 
 /**
- * Wykres słupkowy rysowany w technologii Java2D (bez dodatkowych bibliotek).
- * Każda seria danych to mapa: liczba wątków -> czas wykonania w milisekundach.
+ * Bar chart drawn with Java2D (no extra libraries).
+ * Every data series is a map: number of threads -> execution time in milliseconds.
  */
 public class Chart extends JPanel {
 
     private static final Color[] SERIES_COLORS = {
-            new Color(58, 134, 255),   // niebieski - wątki platformowe
-            new Color(255, 159, 67),   // pomarańczowy - wątki wirtualne
+            new Color(58, 134, 255),   // blue - platform threads
+            new Color(255, 159, 67),   // orange - virtual threads
             new Color(46, 196, 182),
             new Color(214, 93, 177)
     };
@@ -43,6 +45,7 @@ public class Chart extends JPanel {
     private static final Color AXIS_TEXT_COLOR = new Color(90, 90, 90);
     private static final Color GRID_COLOR = new Color(226, 226, 226);
     private static final Color AXIS_COLOR = new Color(70, 70, 70);
+    public static final String TAG = "en-US";
 
     private final String title;
     private final List<String> seriesNames = new ArrayList<>();
@@ -55,20 +58,20 @@ public class Chart extends JPanel {
     }
 
     /**
-     * Dodaje serię danych do wykresu.
+     * Adds a data series to the chart.
      *
-     * @param name                nazwa serii (wyświetlana w legendzie)
-     * @param valuesInMilliSeconds mapa: oś X (np. liczba wątków) -> czas w ms
+     * @param name                series name (shown in the legend)
+     * @param valuesInMilliSeconds map: X axis (e.g. number of threads) -> time in ms
      */
     public void addSeries(String name, Map<Integer, Long> valuesInMilliSeconds) {
         if (name == null || valuesInMilliSeconds == null) {
-            throw new IllegalArgumentException("Nazwa serii i dane nie mogą być null.");
+            throw new IllegalArgumentException("Series name and data must not be null.");
         }
         seriesNames.add(name);
         seriesData.add(valuesInMilliSeconds);
     }
 
-    /** Otwiera okno z wykresem. */
+    /** Opens a window showing the chart. */
     public void showChart() {
         SwingUtilities.invokeLater(() -> {
             JFrame frame = new JFrame(title);
@@ -81,11 +84,11 @@ public class Chart extends JPanel {
     }
 
     /**
-     * Zapisuje wykres do pliku JPG.
-     * Jeśli panel nie jest jeszcze wyświetlony, rysuje go w rozmiarze preferowanym.
+     * Saves the chart to a JPG file.
+     * If the panel is not shown yet, it is drawn at the preferred size.
      *
-     * @param path ścieżka pliku wyjściowego, np. "chart_t10.jpg"
-     * @throws IOException gdy nie udało się zapisać pliku
+     * @param path output file path, e.g. "chart_t10.jpg"
+     * @throws IOException if the file could not be saved
      */
     public void saveToFile(String path) throws IOException {
         int width = getWidth() > 0 ? getWidth() : PREFERRED_WIDTH;
@@ -106,10 +109,10 @@ public class Chart extends JPanel {
         File file = new File(path);
         File parent = file.getParentFile();
         if (parent != null && !parent.exists() && !parent.mkdirs()) {
-            throw new IOException("Nie udało się utworzyć katalogu: " + parent);
+            throw new IOException("Could not create directory: " + parent);
         }
         if (!ImageIO.write(image, "jpg", file)) {
-            throw new IOException("Brak zapisu JPEG dla ścieżki: " + path);
+            throw new IOException("No JPEG writer available for path: " + path);
         }
     }
 
@@ -137,11 +140,11 @@ public class Chart extends JPanel {
         Font labelFont = new Font(Font.SANS_SERIF, Font.PLAIN, 12);
 
         if (seriesData.isEmpty() || seriesNames.size() != seriesData.size()) {
-            drawCentered(g2, "Brak danych do wyświetlenia", width / 2, height / 2, labelFont, AXIS_TEXT_COLOR);
+            drawCentered(g2, "No data to display", width / 2, height / 2, labelFont, AXIS_TEXT_COLOR);
             return;
         }
 
-        // oś X - posortowany zbiór kluczy ze wszystkich serii (np. liczby wątków 1..10)
+        // X axis - sorted set of keys from all series (e.g. thread counts 1..10)
         List<Integer> categories = new ArrayList<>();
         for (Map<Integer, Long> data : seriesData) {
             categories.addAll(data.keySet());
@@ -149,7 +152,7 @@ public class Chart extends JPanel {
         categories = new ArrayList<>(new TreeSet<>(categories));
 
         if (categories.isEmpty()) {
-            drawCentered(g2, "Brak danych do wyświetlenia", width / 2, height / 2, labelFont, AXIS_TEXT_COLOR);
+            drawCentered(g2, "No data to display", width / 2, height / 2, labelFont, AXIS_TEXT_COLOR);
             return;
         }
 
@@ -166,22 +169,22 @@ public class Chart extends JPanel {
             maxY = 1;
         }
 
-        // tytuł
+        // title
         g2.setColor(TEXT_COLOR);
         g2.setFont(titleFont);
         drawCentered(g2, title, width / 2, 26, titleFont, TEXT_COLOR);
 
-        // legenda pod tytułem
+        // legend below the title
         int legendY = 50;
         drawLegend(g2, width, legendY, labelFont);
 
-        // obszar wykresu
+        // plot area
         int plotX = PADDING_LEFT;
         int plotY = PADDING_TOP;
         int plotWidth = Math.max(1, width - PADDING_LEFT - PADDING_RIGHT);
         int plotHeight = Math.max(1, height - PADDING_TOP - PADDING_BOTTOM);
 
-        // poziome linie siatki + etykiety osi Y
+        // horizontal grid lines + Y axis labels
         g2.setFont(labelFont);
         FontMetrics labelFm = g2.getFontMetrics();
         for (int i = 0; i <= TICK_COUNT; i++) {
@@ -196,14 +199,14 @@ public class Chart extends JPanel {
             g2.drawString(text, plotX - labelFm.stringWidth(text) - 8, y + labelFm.getAscent() / 2 - 1);
         }
 
-        // pionowa linia osi Y
+        // vertical Y axis line
         g2.setColor(AXIS_COLOR);
         g2.drawLine(plotX, plotY, plotX, plotY + plotHeight);
 
-        // tytuł osi Y (obrócony o 90 stopni)
-        drawRotatedAxisTitle(g2, "Czas [s]", plotX - 48, plotY + plotHeight / 2, labelFont);
+        // Y axis title (rotated by 90 degrees)
+        drawRotatedAxisTitle(g2, "Time [s]", plotX - 48, plotY + plotHeight / 2, labelFont);
 
-        // słupki
+        // bars
         int seriesCount = seriesData.size();
         double groupWidth = plotWidth / (double) categories.size();
         double innerWidth = groupWidth * 0.74;
@@ -233,7 +236,7 @@ public class Chart extends JPanel {
                 g2.fillRect(x, y, (int) Math.round(barWidth), barHeight);
             }
 
-            // etykieta kategorii pod słupkami
+            // category label below the bars
             g2.setFont(labelFont);
             g2.setColor(AXIS_TEXT_COLOR);
             String categoryText = String.valueOf(category);
@@ -244,8 +247,8 @@ public class Chart extends JPanel {
                     labelFont, AXIS_TEXT_COLOR);
         }
 
-        // tytuł osi X
-        drawCentered(g2, "Liczba wątków",
+        // X axis title
+        drawCentered(g2, "Number of threads",
                 plotX + plotWidth / 2,
                 height - 16,
                 labelFont, AXIS_TEXT_COLOR);
@@ -302,7 +305,7 @@ public class Chart extends JPanel {
         g2.setFont(previous);
     }
 
-    /** Dobiera „ładną" wartość maksymalną osi Y (np. 0.3 zamiast 0.287). */
+    /** Picks a "nice" maximum for the Y axis (e.g. 0.3 instead of 0.287). */
     private static double niceCeiling(double value) {
         if (value <= 0) {
             return 1;
@@ -325,9 +328,9 @@ public class Chart extends JPanel {
         return niceFraction * base;
     }
 
-    /** Zwięzła etykieta dla znaczków osi Y. */
+    /** Compact label for the Y axis ticks. */
     private static String formatTick(double seconds) {
-        Locale locale = Locale.forLanguageTag("pl-PL");
+        Locale locale = Locale.forLanguageTag(TAG);
         if (seconds == 0) {
             return "0";
         }
@@ -340,9 +343,9 @@ public class Chart extends JPanel {
         return String.format(locale, "%.2f", seconds);
     }
 
-    /** Dokładna wartość czasu w sekundach (współdzielona z tabelą w pliku .doc). */
+    /** Exact time value in seconds (shared with the table in the .doc file). */
     static String formatSeconds(double seconds) {
-        Locale locale = Locale.forLanguageTag("pl-PL");
+        Locale locale = Locale.forLanguageTag(TAG);
         if (seconds == 0) {
             return "0";
         }

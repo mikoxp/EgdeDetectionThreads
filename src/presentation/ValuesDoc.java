@@ -1,3 +1,5 @@
+package presentation;
+
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
@@ -9,9 +11,9 @@ import java.util.Map;
 import java.util.TreeSet;
 
 /**
- * Zapisuje wyniki do pliku .doc z tabelą wartości.
- * Plik ma rozszerzenie .doc, ale w środku format RTF, który Word
- * (i LibreOffice) otwierają bez ostrzeżeń o niezgodności formatu.
+ * Saves results to a .doc file containing a values table.
+ * The file has a .doc extension but holds RTF content, which Word
+ * (and LibreOffice) open without any format mismatch warnings.
  */
 public class ValuesDoc {
 
@@ -27,29 +29,29 @@ public class ValuesDoc {
     }
 
     /**
-     * @param name                nazwa serii (nagłówek kolumny)
-     * @param valuesInMilliSeconds mapa: liczba wątków -> czas w ms
+     * @param name                series name (column header)
+     * @param valuesInMilliSeconds map: number of threads -> time in ms
      */
     public void addSeries(String name, Map<Integer, Long> valuesInMilliSeconds) {
         if (name == null || valuesInMilliSeconds == null) {
-            throw new IllegalArgumentException("Nazwa serii i dane nie mogą być null.");
+            throw new IllegalArgumentException("Series name and data must not be null.");
         }
         seriesNames.add(name);
         seriesData.add(valuesInMilliSeconds);
     }
 
     /**
-     * Zapisuje tabelę do pliku.
+     * Writes the table to a file.
      *
-     * @param path ścieżka pliku, np. "chart_t10.doc"
-     * @throws IOException gdy nie udało się zapisać pliku
+     * @param path file path, e.g. "chart_t10.doc"
+     * @throws IOException if the file could not be saved
      */
     public void saveToFile(String path) throws IOException {
         if (seriesData.isEmpty() || seriesNames.size() != seriesData.size()) {
-            throw new IllegalStateException("Brak serii danych do zapisania.");
+            throw new IllegalStateException("No data series to save.");
         }
 
-        // oś X - posortowany zbiór kluczy ze wszystkich serii
+        // X axis - sorted set of keys from all series
         List<Integer> categories = new ArrayList<>();
         for (Map<Integer, Long> data : seriesData) {
             categories.addAll(data.keySet());
@@ -57,16 +59,16 @@ public class ValuesDoc {
         categories = new ArrayList<>(new TreeSet<>(categories));
 
         StringBuilder rtf = new StringBuilder(4096);
-        rtf.append("{\\rtf1\\ansi\\ansicpg1250\\deff0");
-        rtf.append("{\\fonttbl{\\f0\\fswiss\\fcharset238 Calibri;}}");
+        rtf.append("{\\rtf1\\ansi\\ansicpg1252\\deff0");
+        rtf.append("{\\fonttbl{\\f0\\fswiss\\fcharset0 Calibri;}}");
         rtf.append("\\viewkind4\\uc1\\pard\\f0\\fs22\n");
 
-        // tytuł i notatka o jednostce
+        // title and unit note
         rtf.append("\\pard\\qc\\sa120\\b\\fs28 ").append(escape(title)).append("\\b0\\fs22\\par\n");
-        rtf.append("\\pard\\qc\\sa200\\i ").append(escape("Wartości czasu wyrażone w sekundach.")).append("\\i0\\par\n");
+        rtf.append("\\pard\\qc\\sa200\\i ").append(escape("Time values are given in seconds.")).append("\\i0\\par\n");
 
         if (categories.isEmpty()) {
-            rtf.append("\\pard\\qc ").append(escape("Brak danych do wyświetlenia.")).append("\\par\n");
+            rtf.append("\\pard\\qc ").append(escape("No data to display.")).append("\\par\n");
         } else {
             appendTable(rtf, categories);
         }
@@ -85,19 +87,19 @@ public class ValuesDoc {
         int seriesCount = seriesData.size();
         int dataColumnWidth = (9360 - FIRST_COLUMN_WIDTH) / seriesCount;
 
-        // nagłówek tabeli
+        // header row
         rtf.append("\\trowd\\trgaph").append(CELL_MARGIN_TWIPS).append("\\trleft-").append(CELL_MARGIN_TWIPS).append('\n');
         appendCellBorders(rtf, FIRST_COLUMN_WIDTH);
         for (int s = 0; s < seriesCount; s++) {
             appendCellBorders(rtf, FIRST_COLUMN_WIDTH + dataColumnWidth * (s + 1));
         }
-        rtf.append("\\pard\\intbl\\qc\\b ").append(escape("Liczba wątków")).append("\\b0\\cell");
+        rtf.append("\\pard\\intbl\\qc\\b ").append(escape("Number of threads")).append("\\b0\\cell");
         for (String name : seriesNames) {
             rtf.append("\\pard\\intbl\\qc\\b ").append(escape(name)).append("\\b0\\cell");
         }
         rtf.append("\\row\n");
 
-        // wiersze z danymi
+        // data rows
         for (Integer category : categories) {
             rtf.append("\\trowd\\trgaph").append(CELL_MARGIN_TWIPS).append("\\trleft-").append(CELL_MARGIN_TWIPS).append('\n');
             appendCellBorders(rtf, FIRST_COLUMN_WIDTH);
@@ -117,7 +119,7 @@ public class ValuesDoc {
         rtf.append("\\pard\\par\n");
     }
 
-    /** Dodaje ramki (grubość 15 twipsów) wokół komórki kończącej się na pozycji cellX. */
+    /** Adds borders (15 twips thick) around the cell ending at position cellX. */
     private static void appendCellBorders(StringBuilder rtf, int cellX) {
         rtf.append("\\clbrdrt\\brdrs\\brdrw15");
         rtf.append("\\clbrdrl\\brdrs\\brdrw15");
@@ -126,7 +128,7 @@ public class ValuesDoc {
         rtf.append("\\cellx").append(cellX).append('\n');
     }
 
-    /** Eksportuje tekst do ASCII, znaki spoza zakresu jako \\uNNNN? (bezpieczne dla RTF). */
+    /** Writes text as ASCII, anything outside the range as \\uNNNN? (safe for RTF). */
     private static String escape(String text) {
         StringBuilder sb = new StringBuilder(text.length());
         for (int i = 0; i < text.length(); i++) {

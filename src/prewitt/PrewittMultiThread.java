@@ -42,7 +42,7 @@ public class PrewittMultiThread extends PrewittAbstract {
         for (int i = 0; i < actualThreads; i++) {
             int extraRow = (i < remainderRows) ? 1 : 0;
             int startY = currentStartY;
-            int endY = startY + rowsPerThread + extraRow; // zakres [startY, endY)
+            int endY = startY + rowsPerThread + extraRow; // range [startY, endY)
             currentStartY = endY;
 
             Thread thread = new Thread(() -> {
@@ -97,12 +97,12 @@ public class PrewittMultiThread extends PrewittAbstract {
                 thread.join();
             } catch (InterruptedException e) {
                 Thread.currentThread().interrupt();
-                throw new RuntimeException("Przerwano oczekiwanie na zakończenie wątków.", e);
+                throw new RuntimeException("Interrupted while waiting for threads to finish.", e);
             }
         }
 
         if (threadError[0] != null) {
-            throw new RuntimeException("Błąd podczas przetwarzania obrazu w wątku.", threadError[0]);
+            throw new RuntimeException("Error while processing the image in a thread.", threadError[0]);
         }
 
         return outputImage;

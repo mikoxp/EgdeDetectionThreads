@@ -3,23 +3,23 @@ package prewitt;
 import java.util.Arrays;
 
 /**
- * Maska Prewitta przechowywana wewnętrznie jako int[][].
- * Wartości w maskach Prewitta to -1, 0 i 1, dlatego tablica int
- * w zupełności wystarcza i nie wymaga operacji na double.
+ * Prewitt mask stored internally as int[][].
+ * Prewitt mask values are -1, 0 and 1, so an int array is
+ * sufficient and no double arithmetic is needed.
  */
 public class PrewittMask {
 
     private final int[][] values;
 
-    /** Tworzy maskę z podanej tablicy (tablica jest kopiowana). */
+    /** Creates a mask from the given array (the array is copied). */
     public PrewittMask(int[][] values) {
         if (values == null || values.length == 0 || values[0] == null || values[0].length == 0) {
-            throw new IllegalArgumentException("Maska nie może być pusta.");
+            throw new IllegalArgumentException("Mask must not be empty.");
         }
         int width = values[0].length;
         for (int[] row : values) {
             if (row == null || row.length != width) {
-                throw new IllegalArgumentException("Wszystkie wiersze maski muszą mieć taką samą szerokość.");
+                throw new IllegalArgumentException("All mask rows must have the same width.");
             }
         }
         this.values = new int[values.length][];
@@ -29,9 +29,9 @@ public class PrewittMask {
     }
 
     /**
-     * Maskę poziomą (pobudzenie wzdłuż osi X):
-     * kolumny po lewej od środka -1, w środku 0, po prawej 1.
-     * Dla n=3 daje klasyczną maskę Prewitta [-1, 0, 1].
+     * Horizontal mask (stimulus along the X axis):
+     * columns left of the centre are -1, the centre is 0, right of it is 1.
+     * For n=3 it yields the classic Prewitt mask [-1, 0, 1].
      */
     public static PrewittMask createHorizontalMask(int n) {
         checkSize(n);
@@ -51,9 +51,9 @@ public class PrewittMask {
     }
 
     /**
-     * Maskę pionową (pobudzenie wzdłuż osi Y):
-     * wiersze powyżej środka -1, w środku 0, poniżej 1.
-     * Dla n=3 daje klasyczną maskę Prewitta [-1, 0, 1]^T.
+     * Vertical mask (stimulus along the Y axis):
+     * rows above the centre are -1, the centre is 0, below it is 1.
+     * For n=3 it yields the classic Prewitt mask [-1, 0, 1]^T.
      */
     public static PrewittMask createVerticalMask(int n) {
         checkSize(n);
@@ -76,13 +76,13 @@ public class PrewittMask {
 
     private static void checkSize(int n) {
         if (n < 3 || n % 2 == 0) {
-            throw new IllegalArgumentException("Rozmiar maski Prewitta musi być liczbą nieparzystą >= 3.");
+            throw new IllegalArgumentException("Prewitt mask size must be an odd number >= 3.");
         }
     }
 
     public static void printMask(String title, PrewittMask mask) {
         if (mask == null) {
-            throw new IllegalArgumentException("Maska nie może być null.");
+            throw new IllegalArgumentException("Mask must not be null.");
         }
         System.out.println("=== " + title + " ===");
         for (int row = 0; row < mask.getHeight(); row++) {

@@ -1,3 +1,5 @@
+package presentation;
+
 import javax.imageio.ImageIO;
 import java.awt.image.BufferedImage;
 import java.io.File;
@@ -8,20 +10,20 @@ public class ImageHelper {
     public static BufferedImage loadImage(String path) throws IOException {
         File file = new File(path);
         if (!file.exists()) {
-            throw new IOException("Plik nie istnieje: " + path);
+            throw new IOException("File does not exist: " + path);
         }
 
-        BufferedImage obraz = ImageIO.read(file);
-        if (obraz == null) {
-            throw new IOException("Nie udało się wczytać obrazu (nieobsługiwany lub uszkodzony file JPG): " + path);
+        BufferedImage image = ImageIO.read(file);
+        if (image == null) {
+            throw new IOException("Could not load image (unsupported or corrupted JPG file): " + path);
         }
 
-        return obraz;
+        return image;
     }
 
     public static void saveImage(BufferedImage image, String path) throws IOException {
         if (image == null) {
-            throw new IllegalArgumentException("Obraz nie może być pusty (null).");
+            throw new IllegalArgumentException("Image must not be null.");
         }
         BufferedImage bufferedImage = new BufferedImage(
                 image.getWidth(),
@@ -37,9 +39,9 @@ public class ImageHelper {
             parentFile.mkdirs();
         }
 
-        boolean zapisano = ImageIO.write(bufferedImage, "jpg", outFile);
-        if (!zapisano) {
-            throw new IOException("Nie znaleziono writer'a dla formatu JPG.");
+        boolean saved = ImageIO.write(bufferedImage, "jpg", outFile);
+        if (!saved) {
+            throw new IOException("No writer found for the JPG format.");
         }
     }
 }

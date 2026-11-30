@@ -19,18 +19,18 @@ public abstract class PrewittAbstract {
 
     protected void checkThreads(int numberOfThreads) {
         if (numberOfThreads <= 0) {
-            throw new IllegalArgumentException("Liczba wątków musi być większa od 0.");
+            throw new IllegalArgumentException("Number of threads must be greater than 0.");
         }
     }
 
 
     protected void checkNotNull(BufferedImage image, PrewittMask mask) {
         if (image == null || mask == null) {
-            throw new IllegalArgumentException("Obraz oraz maska nie mogą być puste.");
+            throw new IllegalArgumentException("Image and mask must not be null.");
         }
     }
 
-    //Funcion to clamp the value between min and max(corner cases)
+    //Function to clamp the value between min and max(corner cases)
     protected int clamp(int value, int min, int max) {
         return Math.max(min, Math.min(max, value));
     }

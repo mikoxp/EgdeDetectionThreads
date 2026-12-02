@@ -54,14 +54,4 @@ public class Prewitt extends PrewittAbstract{
 
         return outputImage;
     }
-
-    @Override
-    public BufferedImage transformation(BufferedImage image, PrewittMask mask, int numberOfThreads) {
-        throw new RuntimeException("Not implemented");
-    }
-
-    @Override
-    protected void transformationFromThreads(BufferedImage image, int width, int height, PrewittMask mask, int actualThreads, int remainderRows, int rowsPerThread, int radiusY, int radiusX, BufferedImage outputImage) {
-        throw new RuntimeException("Not implemented");
-    }
 }

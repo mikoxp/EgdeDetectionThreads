@@ -8,13 +8,8 @@ import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 import java.util.concurrent.Future;
 
-public class PrewittVirtualThread extends PrewittAbstract {
+public class PrewittVirtualThread extends PrewittMultiThreadAbstract {
 
-    @Override
-    public BufferedImage transformation(BufferedImage image, PrewittMask mask) {
-        return transformation(image, mask, 1);
-    }
-    
     @Override
     protected void transformationFromThreads(BufferedImage image, int width, int height, PrewittMask mask, int actualThreads, int remainderRows, int rowsPerThread, int radiusY, int radiusX, BufferedImage outputImage) {
         List<Future<?>> futures = new ArrayList<>(actualThreads);

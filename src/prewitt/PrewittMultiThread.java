@@ -4,12 +4,7 @@ import java.awt.image.BufferedImage;
 import java.util.ArrayList;
 import java.util.List;
 
-public class PrewittMultiThread extends PrewittAbstract {
-
-    @Override
-    public BufferedImage transformation(BufferedImage image, PrewittMask mask) {
-        return transformation(image, mask, 1);
-    }
+public class PrewittMultiThread extends PrewittMultiThreadAbstract {
 
     @Override
     protected void transformationFromThreads(BufferedImage image, int width,int height, PrewittMask mask, int actualThreads, int remainderRows, int rowsPerThread, int radiusY,  int radiusX, BufferedImage outputImage) {

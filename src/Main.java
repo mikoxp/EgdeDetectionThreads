@@ -6,7 +6,7 @@ import prewitt.*;
 import java.awt.image.BufferedImage;
 
 
-private static Map<Integer, Long> test(int numberOfThreads, PrewittAbstract prewittMultiThread, BufferedImage bufferedImage, PrewittMask p1_large) {
+private static Map<Integer, Long> test(int numberOfThreads, PrewittMultiThreadAbstract prewittMultiThread, BufferedImage bufferedImage, PrewittMask p1_large) {
     long startTime;
     long endTime;
     if (numberOfThreads <= 0) {
